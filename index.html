@@ -190,6 +190,76 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hist i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 @media (max-width:760px){.card{grid-template-columns:1fr;text-align:center;justify-items:center}.card img.hero{height:min(180px,24vh)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Компоновка для телефонов и невысоких окон */
+#mobileNext{display:none}
+@media (max-width:900px), (max-height:540px){
+  #bar{top:max(4px,env(safe-area-inset-top));left:max(4px,env(safe-area-inset-left));right:max(4px,env(safe-area-inset-right));padding:5px;gap:5px;border-radius:16px}
+  #bar #btnNext,#levels legend,#spk{display:none}
+  #mobileNext{display:block}
+  #bar .brand{flex:1;gap:4px;font-size:10px}
+  #bar .brand strong{font-size:14px}
+  #bar .brand img{width:34px;height:34px}
+  #who{font-size:13px;gap:5px}
+  #dot{width:10px;height:10px}
+  #bar .icon{width:39px;height:39px}
+  #bar .btn{min-height:39px;font-size:13px;padding:0 9px}
+  #levels{display:grid;grid-template-columns:1fr 1fr;min-width:0;gap:5px}
+  #levels .seg span{font-size:13px;min-height:39px;padding:4px 3px;line-height:1.05}
+  #hint{font-size:13px;padding:4px;order:11}
+  #btnAgain{order:12}
+  #wrap #stage{width:100%!important;height:100%!important;container-type:size;background-size:cover;background-position:center 65%}
+  #stage #pads{display:none}
+  #stage #stars{left:4%;top:5%;gap:4px}
+  #stage .star{width:min(6vw,8cqh)}
+  #stage #mascot{left:50%;top:63%;--u:min(.089vw,.106cqh)}
+  #stage .candy.choice,#stage .candy.cur{transform:translate(-50%,-50%);top:80%;width:min(43vw,33cqh);font-size:min(13vw,10cqh);z-index:42}
+  #stage .choice[data-side="0"]{left:26%}
+  #stage .choice[data-side="1"]{left:74%}
+  #stage .candy.cur{left:50%}
+  #stage .candy:not(.choice,.cur,.flying){visibility:hidden}
+  #stage .flying{z-index:45}
+  #stage #fx{z-index:46}
+  #wrap.word-mode #stage{display:grid;place-items:center;overflow:auto}
+  #wrap.word-mode #wordLevel{position:relative;inset:auto;width:min(95%,650px);margin:auto;padding:10px;border-radius:18px}
+  #wrap.word-mode #mascot,#wrap.word-mode #stars{display:none}
+  #wordPrompt{font-size:min(10vw,10cqh);margin:4px 0}
+  #pictures{gap:6px}
+  .picture{aspect-ratio:auto;height:clamp(52px,23cqh,24vw);border-radius:12px}
+  .picture-art{height:auto;width:min(100%,29cqh);align-self:center}
+  .overlay{align-items:safe center;padding:10px}
+  .overlay .card{padding:16px;gap:12px;min-width:0}
+  .card>div{min-width:0}
+  .card p,.card p.small{font-size:14px}
+  .card h1{font-size:24px}
+  .card .brand{justify-content:center}
+}
+@media (orientation:landscape) and (max-height:540px), (orientation:landscape) and (max-width:900px){
+  #bar{flex-wrap:nowrap}
+  #bar .brand{flex:0 0 auto}
+  #bar .brand span,#whoTxt,#dot,#hint:not(.visual-prompt){display:none}
+  #levels{order:0;flex:1;max-width:380px}
+  #levels .seg span{font-size:12px}
+  #btnAgain{order:1}
+  #btnGear{order:2}
+  #stage #mascot{left:81%;top:96%;--u:min(.061vw,.151cqh)}
+  #stage .candy.choice,#stage .candy.cur{top:68%;width:min(26vw,53cqh);font-size:min(8vw,16cqh)}
+  #stage .choice[data-side="0"]{left:18%}
+  #stage .choice[data-side="1"]{left:48%}
+  #stage .candy.cur{left:34%}
+  #wrap.word-mode #wordLevel{width:min(88%,190cqh);padding:4px 8px}
+  #wordLevel p{font-size:12px}
+  #wordPrompt{font-size:min(6vw,14cqh);margin:0}
+  #pictures .picture{height:clamp(44px,29cqh,130px)}
+  .picture-art{width:min(100%,36cqh)}
+  .overlay .card{grid-template-columns:auto 1fr;text-align:left}
+  .overlay .card img.hero{height:38dvh}
+  .card .brand{display:none}
+}
+@media (orientation:landscape) and (max-width:590px){
+  #bar .brand,#who{display:none}
+  #bar #btnAgain{font-size:12px;max-width:82px}
+}
 </style>
 </head>
 <body>
@@ -239,6 +309,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <label class="chk"><input type="checkbox" id="chkSound" checked> Звуки</label>
     <label class="chk"><input type="checkbox" id="chkVoice" checked> Воспроизводить запись в режиме «Похожие слоги»</label>
     <div class="prow">
+      <button id="mobileNext" class="btn" type="button">Следующий игрок</button>
       <button class="btn" id="btnReport" type="button">Итоги участника</button>
       <button class="btn" id="btnFull" type="button">Во весь экран</button>
     </div>
@@ -474,6 +545,21 @@ function eat(done){
 }
 function dance(ms){setFrame(5);mascotFx('dance');at(ms,()=>{mascotFx(null);setFrame(0)})}
 function flyTo(el,from,to,dur){
+  if(matchMedia('(max-width:900px), (max-height:540px)').matches){
+    const rect=el.getBoundingClientRect();
+    const mascot=$('#mw img.on').getBoundingClientRect();
+    const dx=mascot.left+mascot.width/2-rect.left-rect.width/2;
+    const dy=mascot.top+mascot.height*.51-rect.top-rect.height/2;
+    el.classList.add('flying');
+    el.disabled=true;
+    el.style.pointerEvents='none';
+    const flight=el.animate([
+      {translate:'0 0',scale:1,opacity:1},
+      {translate:dx+'px '+dy+'px',scale:.15,opacity:0}
+    ],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:dur,fill:'forwards'});
+    flight.onfinish=()=>el.remove();
+    return;
+  }
   const tf=p=>`translate(calc(${p.x} * var(--u) - 50%), calc(${p.y} * var(--u) - 50%)) scale(${p.s})`;
   el.classList.remove('cur','choice'); el.style.pointerEvents='none'; el.style.transition='none';
   el.tabIndex=-1;
@@ -511,6 +597,7 @@ function updateHud(popStar){
   const syllableRound=G.mode==='syl'&&G.cur&&!G.finished;
   const canListen=syllableRound&&S.voice&&SYLLABLE_RECORDINGS[G.cur.target]&&!G.cur.voiceFailed;
   h.hidden=!syllableRound;
+  h.classList.toggle('visual-prompt',!!syllableRound&&!canListen);
   if(syllableRound){
     h.textContent=canListen?'Послушай и выбери слог':'Найди слог ';
     if(!canListen) h.appendChild(readingMarks(G.cur.target));
@@ -610,8 +697,8 @@ function showRound(){
   CHOICE.forEach(p=>pads.appendChild(mkPad(p)));
   const pair=r.targetLeft?[r.target,r.other]:[r.other,r.target];
   pair.forEach((syl,i)=>{
-    const el=mkCandy(syl), pos=CHOICE[i]; el._pos=pos;
-    el.classList.add('choice'); el.style.opacity=0; setPos(el,{x:pos.x,y:pos.y,s:.5},20);
+    const el=mkCandy(syl), pos=CHOICE[i]; el._pos=pos; el.dataset.side=i;
+    el.classList.add('choice'); el.style.opacity=matchMedia("(max-width:900px), (max-height:540px)").matches?1:0; setPos(el,{x:pos.x,y:pos.y,s:.5},20);
     el.addEventListener('click',()=>tapChoice(el,syl)); box.appendChild(el);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{setPos(el,pos,20);el.style.opacity=1}));
   });
@@ -796,6 +883,7 @@ function nextPlayer(){
 /* ---------- управление ---------- */
 $('#btnAgain').onclick=again;
 $('#btnNext').onclick=nextPlayer;
+$('#mobileNext').onclick=nextPlayer;
 $('#btnNext2').onclick=nextPlayer;
 $('#btnReplay').onclick=()=>{
   if(G.mode!=='word'||!G.finished) return;
